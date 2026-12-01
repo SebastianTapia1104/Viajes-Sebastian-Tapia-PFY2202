@@ -1,14 +1,14 @@
 {
   "files": {
     "main.css": "/Viajes-Sebastian-Tapia-PFY2202/static/css/main.9692d0e6.css",
-    "main.js": "/Viajes-Sebastian-Tapia-PFY2202/static/js/main.9f173841.js",
+    "main.js": "/Viajes-Sebastian-Tapia-PFY2202/static/js/main.c9743aa9.js",
     "static/js/209.949f60e2.chunk.js": "/Viajes-Sebastian-Tapia-PFY2202/static/js/209.949f60e2.chunk.js",
     "static/js/453.82a8e991.chunk.js": "/Viajes-Sebastian-Tapia-PFY2202/static/js/453.82a8e991.chunk.js",
     "static/js/699.cd8e76cf.chunk.js": "/Viajes-Sebastian-Tapia-PFY2202/static/js/699.cd8e76cf.chunk.js",
     "static/js/396.71bea89b.chunk.js": "/Viajes-Sebastian-Tapia-PFY2202/static/js/396.71bea89b.chunk.js",
     "index.html": "/Viajes-Sebastian-Tapia-PFY2202/index.html",
     "main.9692d0e6.css.map": "/Viajes-Sebastian-Tapia-PFY2202/static/css/main.9692d0e6.css.map",
-    "main.9f173841.js.map": "/Viajes-Sebastian-Tapia-PFY2202/static/js/main.9f173841.js.map",
+    "main.c9743aa9.js.map": "/Viajes-Sebastian-Tapia-PFY2202/static/js/main.c9743aa9.js.map",
     "209.949f60e2.chunk.js.map": "/Viajes-Sebastian-Tapia-PFY2202/static/js/209.949f60e2.chunk.js.map",
     "453.82a8e991.chunk.js.map": "/Viajes-Sebastian-Tapia-PFY2202/static/js/453.82a8e991.chunk.js.map",
     "699.cd8e76cf.chunk.js.map": "/Viajes-Sebastian-Tapia-PFY2202/static/js/699.cd8e76cf.chunk.js.map",
@@ -16,6 +16,6 @@
   },
   "entrypoints": [
     "static/css/main.9692d0e6.css",
-    "static/js/main.9f173841.js"
+    "static/js/main.c9743aa9.js"
   ]
 }
