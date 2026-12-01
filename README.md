@@ -9,7 +9,7 @@ Sitio publicado: https://SebastianTapia1104.github.io/Viajes-Sebastian-Tapia-PFY
 - Lista los destinos con `GET /api/destinos`. Cada destino trae país, región, resumen y actividades. Esa parte usa REST.
 - Al abrir un destino consulta vuelos y hoteles con GraphQL, en `POST /graphql`, operación `OfertasPorDestino`. La respuesta trae precios, fechas y disponibilidad.
 - La navegación está en React Router: inicio, ficha del destino, vuelos, hoteles y página no encontrada.
-- Muestra carga, listados vacíos y errores. Cusco empieza con un error simulado que se puede desactivar: al pulsar Reintentar, la consulta recupera sus vuelos y hoteles. Bariloche no tiene hoteles. San Pedro de Atacama no tiene vuelos. Río tiene un vuelo y un hotel sin cupos.
+- Muestra carga, listados vacíos y errores. Cusco empieza con un error simulado que se puede desactivar: al pulsar Reintentar, la consulta recupera sus vuelos y hoteles. Si se activa de nuevo, esa consulta vuelve a fallar y deja de mostrar los datos anteriores. Bariloche no tiene hoteles. San Pedro de Atacama no tiene vuelos. Río tiene un vuelo y un hotel sin cupos.
 
 ## Caché
 
@@ -31,7 +31,7 @@ Si el service worker no alcanza a partir, la pantalla explica el problema y ofre
 | `/destinos/paris/hoteles` | Solo hoteles |
 | `/destinos/bariloche` | Vuelos, sin hoteles |
 | `/destinos/atacama` | Hoteles, sin vuelos |
-| `/destinos/cusco` | Error simulado de GraphQL. Se desactiva y el reintento muestra vuelos y hoteles |
+| `/destinos/cusco` | Error simulado de GraphQL. Se desactiva y el reintento muestra vuelos y hoteles; al activarlo otra vez, la consulta vuelve a fallar |
 | `/otra` | Página no encontrada |
 
 ## Pruebas

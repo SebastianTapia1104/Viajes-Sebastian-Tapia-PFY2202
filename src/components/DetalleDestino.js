@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { Link, NavLink, Outlet, useLocation, useOutletContext, useParams } from 'react-router-dom';
 import { useQuery } from '@apollo/client/react';
 import { esOfertas } from '../api/validacion';
@@ -28,14 +28,27 @@ function DetalleDestino({ destinos, destinoId, errorCusco = true, onAlternarErro
     fetchPolicy: 'cache-and-network',
     notifyOnNetworkStatusChange: true,
   });
+  const errorAnterior = useRef(errorCusco);
+  const bloqueado = destinoId === 'cusco' && errorCusco;
 
   useEffect(() => {
     document.title = `${titulo} · Viajes Machapa`;
   }, [titulo]);
 
+  useEffect(() => {
+    const antes = errorAnterior.current;
+    errorAnterior.current = errorCusco;
+    if (bloqueado && !antes) {
+      consulta.refetch();
+    }
+  }, [bloqueado, errorCusco, consulta]);
+
   const crudas = consulta.data && consulta.data.ofertas;
-  const ofertas = crudas && crudas.destinoId === destinoId && esOfertas(crudas) ? crudas : null;
-  const formatoInvalido = Boolean(consulta.data && !ofertas);
+  const formatoValido = Boolean(crudas && crudas.destinoId === destinoId && esOfertas(crudas));
+  // Con el error simulado activo no se muestran ofertas guardadas de una consulta anterior.
+  const ofertas = formatoValido && !consulta.error && !bloqueado ? crudas : null;
+  const formatoInvalido = Boolean(!consulta.error && !bloqueado && consulta.data && !formatoValido);
+  const cargando = consulta.loading || (bloqueado && !consulta.error);
   const seccion = nombreSeccion(ubicacion.pathname);
 
   return (
@@ -71,15 +84,15 @@ function DetalleDestino({ destinos, destinoId, errorCusco = true, onAlternarErro
         <NavLink to="hoteles">Hoteles{ofertas ? ` (${ofertas.hoteles.length})` : ''}</NavLink>
       </nav>
 
-      {consulta.loading && ofertas && <EstadoCarga texto="Actualizando vuelos y hoteles..." />}
-      {consulta.loading && !ofertas && (
+      {cargando && ofertas && <EstadoCarga texto="Actualizando vuelos y hoteles..." />}
+      {cargando && !ofertas && (
         <>
           <EstadoCarga texto="Cargando vuelos y hoteles..." />
           <Esqueletos cantidad={2} />
         </>
       )}
 
-      {!consulta.loading && !ofertas && consulta.error && (
+      {!cargando && !ofertas && consulta.error && (
         <Alerta
           titulo="No pudimos consultar este destino"
           mensaje={consulta.error.message}
@@ -95,7 +108,7 @@ function DetalleDestino({ destinos, destinoId, errorCusco = true, onAlternarErro
         />
       )}
 
-      {!consulta.loading && formatoInvalido && (
+      {!cargando && formatoInvalido && (
         <Alerta
           titulo="La respuesta no tiene el formato esperado"
           mensaje="Llegaron datos de vuelos u hoteles incompletos, así que no se muestran."
@@ -105,7 +118,7 @@ function DetalleDestino({ destinos, destinoId, errorCusco = true, onAlternarErro
 
       {ofertas && <Outlet context={{ ofertas, destinos, destinoId }} />}
 
-      {!consulta.loading && !ofertas && consulta.error && (
+      {!cargando && !ofertas && consulta.error && (
         <OtrasOpciones destinos={destinos} actual={destinoId} />
       )}
     </section>

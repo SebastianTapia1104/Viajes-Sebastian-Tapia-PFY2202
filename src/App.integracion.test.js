@@ -119,6 +119,11 @@ test('el reintento de Cusco recupera vuelos y hoteles al desactivar el error sim
   expect(await screen.findByText('Hotel Monasterio')).toBeInTheDocument();
   expect(screen.getByText('Sky Airline')).toBeInTheDocument();
   expect(screen.queryByRole('heading', { name: 'No pudimos consultar este destino' })).not.toBeInTheDocument();
+
+  await userEvent.click(screen.getByRole('button', { name: 'Activar error simulado' }));
+  expect(await screen.findByRole('heading', { name: 'No pudimos consultar este destino' })).toBeInTheDocument();
+  expect(screen.queryByText('Hotel Monasterio')).not.toBeInTheDocument();
+  expect(screen.queryByText('Sky Airline')).not.toBeInTheDocument();
   await asentar();
 });
 
