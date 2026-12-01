@@ -1,14 +1,19 @@
 import { delay, graphql, http, HttpResponse } from 'msw';
 import { urlDestinos, urlSimularCambio, urlVersionCatalogo } from '../api/base';
-import { leerVersion, listarDestinos, ofertasDe, simularCambio } from './datos';
+import { leerErrorCusco, leerVersion, listarDestinos, ofertasDe, simularCambio } from './datos';
 
 function versionActual() {
   return leerVersion();
 }
 
+function esperar(ms) {
+  if (process.env.NODE_ENV === 'test') return Promise.resolve();
+  return delay(ms);
+}
+
 export const handlers = [
   http.get(urlDestinos(), async () => {
-    await delay(700);
+    await esperar(700);
     const { version } = versionActual();
     return HttpResponse.json(listarDestinos(), {
       headers: { 'X-Catalogo-Version': String(version) },
@@ -16,17 +21,17 @@ export const handlers = [
   }),
 
   http.get(urlVersionCatalogo(), async () => {
-    await delay(200);
+    await esperar(200);
     return HttpResponse.json(versionActual());
   }),
 
   http.post(urlSimularCambio(), async () => {
-    await delay(300);
+    await esperar(300);
     return HttpResponse.json(simularCambio());
   }),
 
   graphql.query('OfertasPorDestino', async ({ variables }) => {
-    await delay(900);
+    await esperar(900);
     const destinoId = variables.destinoId;
 
     if (!destinoId) {
@@ -35,7 +40,7 @@ export const handlers = [
       });
     }
 
-    if (destinoId === 'cusco') {
+    if (destinoId === 'cusco' && leerErrorCusco()) {
       return HttpResponse.json({
         errors: [{ message: 'No pudimos consultar vuelos y hoteles para Cusco. El servicio respondió con un error.' }],
       });

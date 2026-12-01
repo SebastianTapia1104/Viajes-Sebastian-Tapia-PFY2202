@@ -164,10 +164,45 @@ const ofertas = {
       hotel('ata-h2', 'Cielo Alto', 'Centro de San Pedro', 3, '2026-12-08', '2026-12-13', 97000, 4, 'Desayuno'),
     ],
   },
+  cusco: {
+    vuelos: [
+      vuelo('cus-v1', 'LATAM', 'Santiago (SCL)', 'Cusco (CUZ)', '2026-12-02', '2026-12-09', 0, 420000, 4),
+      vuelo('cus-v2', 'Sky Airline', 'Santiago (SCL)', 'Cusco (CUZ)', '2027-01-15', '2027-01-22', 1, 390000, 2),
+    ],
+    hoteles: [
+      hotel('cus-h1', 'Hotel Monasterio', 'Centro histórico', 5, '2026-12-02', '2026-12-09', 210000, 3, 'Desayuno'),
+      hotel('cus-h2', 'Casa San Blas', 'San Blas', 3, '2026-12-02', '2026-12-09', 88000, 5, 'Solo alojamiento'),
+    ],
+  },
 };
+
+let errorCusco = true;
+const copiaDestinos = JSON.parse(JSON.stringify(destinos));
+const copiaOfertas = JSON.parse(JSON.stringify(ofertas));
 
 export function leerVersion() {
   return { version, actualizadoEn, mensaje };
+}
+
+export function leerErrorCusco() {
+  return errorCusco;
+}
+
+export function fijarErrorCusco(activo) {
+  errorCusco = Boolean(activo);
+  return errorCusco;
+}
+
+export function reiniciarDatos() {
+  version = 1;
+  actualizadoEn = '2026-11-20T12:00:00.000Z';
+  mensaje = 'Catálogo inicial de destinos, vuelos y hoteles.';
+  errorCusco = true;
+  destinos.splice(0, destinos.length, ...JSON.parse(JSON.stringify(copiaDestinos)));
+  Object.keys(ofertas).forEach((clave) => {
+    delete ofertas[clave];
+  });
+  Object.assign(ofertas, JSON.parse(JSON.stringify(copiaOfertas)));
 }
 
 export function listarDestinos() {

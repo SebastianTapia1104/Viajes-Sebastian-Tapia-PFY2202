@@ -6,12 +6,20 @@ import { OFERTAS_POR_DESTINO } from '../graphql/ofertas';
 import { Alerta, Esqueletos, EstadoCarga } from './Estados';
 import { PanelHoteles, PanelVuelos } from './Paneles';
 
-export function RutaDestino({ destinos }) {
+export function RutaDestino({ destinos, errorCusco = true, onAlternarErrorCusco }) {
   const { destinoId } = useParams();
-  return <DetalleDestino key={destinoId} destinos={destinos} destinoId={destinoId} />;
+  return (
+    <DetalleDestino
+      key={destinoId}
+      destinos={destinos}
+      destinoId={destinoId}
+      errorCusco={errorCusco}
+      onAlternarErrorCusco={onAlternarErrorCusco}
+    />
+  );
 }
 
-function DetalleDestino({ destinos, destinoId }) {
+function DetalleDestino({ destinos, destinoId, errorCusco = true, onAlternarErrorCusco }) {
   const destino = destinos.find((item) => item.id === destinoId);
   const titulo = destino ? destino.nombre : 'Destino';
   const ubicacion = useLocation();
@@ -79,6 +87,14 @@ function DetalleDestino({ destinos, destinoId }) {
         />
       )}
 
+      {destinoId === 'cusco' && onAlternarErrorCusco && (
+        <ControlErrorCusco
+          activo={errorCusco}
+          onAlternar={onAlternarErrorCusco}
+          onConsultar={ofertas ? () => consulta.refetch() : null}
+        />
+      )}
+
       {!consulta.loading && formatoInvalido && (
         <Alerta
           titulo="La respuesta no tiene el formato esperado"
@@ -129,6 +145,24 @@ export function VistaHoteles() {
       <h3 className="bloque">Hoteles</h3>
       <PanelHoteles hoteles={ofertas.hoteles} />
     </section>
+  );
+}
+
+function ControlErrorCusco({ activo, onAlternar, onConsultar }) {
+  return (
+    <div className="control-cusco">
+      <p>
+        {activo
+          ? 'El error de Cusco está simulado. Desactívalo y pulsa Reintentar para recuperar sus vuelos y hoteles.'
+          : 'El error simulado de Cusco está desactivado. Pulsa Reintentar para recuperar sus vuelos y hoteles.'}
+      </p>
+      <button type="button" aria-pressed={activo} onClick={onAlternar}>
+        {activo ? 'Desactivar error simulado' : 'Activar error simulado'}
+      </button>
+      {onConsultar && (
+        <button type="button" onClick={onConsultar}>Consultar de nuevo</button>
+      )}
+    </div>
   );
 }
 

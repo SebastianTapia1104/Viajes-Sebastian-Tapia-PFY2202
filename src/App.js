@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react';
 import { BrowserRouter as Router, Link, NavLink, Route, Routes } from 'react-router-dom';
 import { basePublica } from './api/base';
+import { fijarErrorCusco, leerErrorCusco } from './mocks/datos';
 import { useDestinos } from './hooks/useDestinos';
 import { useVigilanciaCatalogo } from './hooks/useVigilanciaCatalogo';
 import { ListaDestinos } from './components/ListaDestinos';
@@ -12,7 +13,12 @@ function App() {
   const vigilancia = useVigilanciaCatalogo();
   const [simulando, setSimulando] = useState(false);
   const [fallaSimulacion, setFallaSimulacion] = useState(null);
+  const [errorCusco, setErrorCusco] = useState(leerErrorCusco);
   const ocupado = useRef(false);
+
+  function alternarErrorCusco() {
+    setErrorCusco(fijarErrorCusco(!leerErrorCusco()));
+  }
 
   async function simularCambio() {
     if (ocupado.current) return;
@@ -55,7 +61,7 @@ function App() {
         <main id="contenido">
           <Routes>
             <Route path="/" element={<ListaDestinos {...catalogo} />} />
-            <Route path="/destinos/:destinoId" element={<RutaDestino destinos={catalogo.destinos} />}>
+            <Route path="/destinos/:destinoId" element={<RutaDestino destinos={catalogo.destinos} errorCusco={errorCusco} onAlternarErrorCusco={alternarErrorCusco} />}>
               <Route index element={<ResumenDestino />} />
               <Route path="vuelos" element={<VistaVuelos />} />
               <Route path="hoteles" element={<VistaHoteles />} />
@@ -77,6 +83,9 @@ function App() {
           <div className="simulacion">
             <button type="button" onClick={simularCambio} disabled={simulando || !vigilancia.version}>
               {simulando ? 'Actualizando catálogo...' : 'Simular cambio del catálogo'}
+            </button>
+            <button type="button" aria-pressed={errorCusco} onClick={alternarErrorCusco}>
+              {errorCusco ? 'Desactivar error de Cusco' : 'Activar error de Cusco'}
             </button>
             {fallaSimulacion && <p role="alert">{fallaSimulacion}</p>}
             </div>
