@@ -1,10 +1,13 @@
 import { act, cleanup, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { ApolloProvider } from '@apollo/client/react';
+import { graphql, http, HttpResponse } from 'msw';
 import App from './App';
+import { urlSimularCambio } from './api/base';
 import { reiniciarCache } from './api/catalogo';
 import { cliente } from './apollo/cliente';
 import { reiniciarDatos } from './mocks/datos';
+import { server } from './mocks/server';
 
 // Pruebas de flujo con React Testing Library.
 // MSW responde REST (/api/destinos, versión y simulación) y GraphQL (OfertasPorDestino).
@@ -120,6 +123,9 @@ test('el reintento de Cusco recupera vuelos y hoteles al desactivar el error sim
   expect(screen.getByText('Sky Airline')).toBeInTheDocument();
   expect(screen.queryByRole('heading', { name: 'No pudimos consultar este destino' })).not.toBeInTheDocument();
 
+  await userEvent.click(screen.getByRole('button', { name: 'Consultar de nuevo' }));
+  expect(await screen.findByText('Casa San Blas')).toBeInTheDocument();
+
   await userEvent.click(screen.getByRole('button', { name: 'Activar error simulado' }));
   expect(await screen.findByRole('heading', { name: 'No pudimos consultar este destino' })).toBeInTheDocument();
   expect(screen.queryByText('Hotel Monasterio')).not.toBeInTheDocument();
@@ -140,5 +146,31 @@ test('simular un cambio de catálogo actualiza los datos en caché', async () =>
 
   expect(await screen.findByText(/El catálogo cambió \(versión 2\)/)).toBeInTheDocument();
   expect(await screen.findByText('Espectáculo en el Moulin Rouge')).toBeInTheDocument();
+  await userEvent.click(screen.getByRole('button', { name: 'Cerrar' }));
+  expect(screen.queryByText(/El catálogo cambió \(versión 2\)/)).not.toBeInTheDocument();
+  await asentar();
+});
+
+test('explica cuando la simulación del catálogo falla', async () => {
+  server.use(http.post(urlSimularCambio(), () => new HttpResponse(null, { status: 500 })));
+  mostrar('/');
+  await screen.findByRole('heading', { name: 'París' });
+  await userEvent.click(screen.getByRole('button', { name: 'Simular cambio del catálogo' }));
+  expect(await screen.findByRole('alert')).toHaveTextContent(/problema al responder/i);
+  await asentar();
+});
+
+test('no muestra ofertas si el destino de la respuesta no coincide', async () => {
+  server.use(graphql.query('OfertasPorDestino', () => HttpResponse.json({
+    data: {
+      ofertas: {
+        destinoId: 'otro',
+        vuelos: [],
+        hoteles: [],
+      },
+    },
+  })));
+  mostrar('/destinos/paris');
+  expect(await screen.findByRole('heading', { name: 'La respuesta no tiene el formato esperado' })).toBeInTheDocument();
   await asentar();
 });

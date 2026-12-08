@@ -20,6 +20,8 @@
     "start": "react-scripts start",
     "build": "react-scripts build",
     "test": "react-scripts test",
+    "lint": "eslint src --max-warnings 0",
+    "e2e": "cypress run",
     "eject": "react-scripts eject",
     "predeploy": "npm run build && node -e \"require('fs').copyFileSync('build/index.html','build/404.html')\"",
     "deploy": "gh-pages -d build"
@@ -43,6 +45,7 @@
     ]
   },
   "devDependencies": {
+    "cypress": "^16.5.0",
     "gh-pages": "^6.3.0",
     "msw": "^2.4.9"
   },
@@ -61,9 +64,9 @@
     ],
     "coverageThreshold": {
       "global": {
-        "statements": 50,
-        "functions": 50,
-        "lines": 50
+        "statements": 90,
+        "functions": 90,
+        "lines": 90
       }
     },
     "collectCoverageFrom": [

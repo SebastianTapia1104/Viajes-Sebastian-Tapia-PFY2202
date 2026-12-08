@@ -34,15 +34,49 @@ Si el service worker no alcanza a partir, la pantalla explica el problema y ofre
 | `/destinos/cusco` | Error simulado de GraphQL. Se desactiva y el reintento muestra vuelos y hoteles; al activarlo otra vez, la consulta vuelve a fallar |
 | `/otra` | Página no encontrada |
 
+## Calidad del código
+
+ESLint revisa `src` con las reglas de Create React App (`eslintConfig` en `package.json`). El comando falla si aparece un error:
+
+```bash
+npm run lint
+```
+
 ## Pruebas
 
-Jest ejecuta las pruebas y React Testing Library recorre la pantalla como lo haría una persona: busca, filtra, abre un destino y usa los botones. MSW, en `src/mocks/server.js`, responde las mismas integraciones del navegador: el listado REST, la versión del catálogo, la simulación de cambio y la consulta GraphQL `OfertasPorDestino`.
+Hay dos niveles, y los dos usan el mismo mock.
+
+### Unitarias e integradas
+
+Jest ejecuta las pruebas. React Testing Library recorre la pantalla como lo haría una persona: busca, filtra, abre un destino, cambia de sección y usa los botones. MSW, en `src/mocks/server.js`, responde todas las integraciones: el listado REST, la versión del catálogo, la simulación de cambio y la consulta GraphQL `OfertasPorDestino`.
+
+Las pruebas están agrupadas por pieza:
+
+- `src/api` y `src/apollo` revisan la caché, el formato y los errores de red.
+- `src/components` y `src/hooks` revisan la interfaz y el estado.
+- `src/App.integracion.test.js` recorre los flujos completos.
+- `src/mocks` revisa las respuestas del mock, incluido el error de Cusco.
 
 ```bash
 npm test -- --coverage --watchAll=false
 ```
 
-La cobertura pedida se mide en sentencias, funciones y líneas. El texto de esa ejecución está en `Evidencias/Pruebas unitarias.md`.
+El umbral del proyecto exige al menos 90% en sentencias, funciones y líneas. El texto de la última ejecución está en `Evidencias/Pruebas unitarias.md`.
+
+### End to end
+
+Cypress, en `cypress/e2e/viajes.cy.js`, abre la aplicación en el navegador y hace cuatro recorridos de usuario. El service worker de MSW responde dentro de esa misma página:
+
+1. El catálogo muestra los destinos.
+2. La búsqueda y el filtro por región reducen el listado.
+3. En París se ven vuelos y hoteles, y se puede pasar de una sección a la otra.
+4. Cusco parte con error; al desactivarlo, Reintentar trae sus vuelos y hoteles, y al activarlo de nuevo el error vuelve.
+
+Con la aplicación ya iniciada (`npm start`):
+
+```bash
+npm run e2e
+```
 
 ## Evidencias
 
